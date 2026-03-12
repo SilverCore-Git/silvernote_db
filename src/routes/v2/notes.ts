@@ -197,11 +197,7 @@ router.post("/update", async (req, res) => {
     const result = await db.collection("notes").updateOne(
       { uuid: note.uuid, user_id: note.user_id },
       { $set: { 
-        content: note.content, 
-        title: note.title, 
-        icon: note.icon, 
-        tags: note.tags,
-        pinned: note.pinned,
+        ...note,
         lastSaveAt: new Date() 
       } },
       { upsert: false }
