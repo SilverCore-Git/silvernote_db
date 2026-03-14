@@ -3,12 +3,16 @@ import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 import { randomUUID } from 'crypto';
-import { File } from "../../assets/database/dbTypes";
-import db from '../../assets/database/FileDb';
+import { File } from "../../assets/database/dbTypes.js";
+import db from '../../assets/database/FileDb.js';
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const router = Router();
 
-const dataDir: string = path.join(__dirname, '../db_file');
+const dataDir: string = path.join(__dirname, '../db_file.json');
 const uploadDir: string = path.join(__dirname, '../temp');
 
 if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir);

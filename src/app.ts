@@ -2,21 +2,20 @@ import express, { Request, Response } from "express";
 import morgan from "morgan";
 import 'dotenv/config';
 
-import AuthMiddleware from "./middleware/Auth";
+import { connectDB, getDB } from "./db.js";
+import AuthMiddleware from "./middleware/Auth.js";
 
-import notes from "./routes/v1/notes";
-import notesv2 from "./routes/v2/notes";
-import tags from "./routes/v1/tags";
-import visitors from "./routes/v1/visitors";
-import { SilverIssueMiddleware } from "./lib/silverissue";
-import { connectDB, getDB } from "./db";
-import file from './routes/v1/file';
+import notes from "./routes/v1/notes.js";
+import notesv2 from "./routes/v2/notes.js";
+import tags from "./routes/v1/tags.js";
+import visitors from "./routes/v1/visitors.js";
+import file from './routes/v1/file.js';
+import v3 from "./routes/v3/v3.js";
 
 const app = express();
 
 app.use(express.json({ limit: "1000mb" }));
 app.use(morgan('dev'));
-app.use(SilverIssueMiddleware);
 app.use(AuthMiddleware);
 
 
@@ -30,6 +29,9 @@ app.use('/v2/notes', notesv2);
 app.use('/v1/tags', tags);
 app.use('/v1/visitors', visitors);
 app.use('/v1/file', file);
+
+app.use('/v3', v3);
+
 
 app.get('/ping', (req, res) => {
   const db = getDB();

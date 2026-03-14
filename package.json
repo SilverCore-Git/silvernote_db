@@ -3,10 +3,14 @@
   "version": "1.0.1",
   "description": "",
   "scripts": {
-    "build": "tsc",
-    "start": "node dist/app",
-    "dev": "npm run build && npm start"
+    "build:old": "tsc",
+    "start": "node dist/src/app",
+    "dev": "npm run build && npm start",
+    "build": "npm run type-check-once && npm run build-only",
+    "type-check-once": "tsc --noEmit",
+    "build-only": "swc src -d dist --copy-files"
   },
+  "type": "module",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/SilverCore-Git/silvernote_db.git"
@@ -19,14 +23,15 @@
   },
   "homepage": "https://github.com/SilverCore-Git/silvernote_db#readme",
   "dependencies": {
-    "crypto": "^1.0.1",
-    "dotenv": "^17.2.3",
-    "express": "^5.1.0",
-    "mongodb": "^6.20.0",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "mongodb": "^7.1.0",
     "morgan": "^1.10.1",
-    "multer": "^2.0.2"
+    "multer": "^2.1.1"
   },
   "devDependencies": {
+    "@swc/cli": "^0.8.0",
+    "@swc/core": "^1.15.18",
     "@types/express": "^5.0.3",
     "@types/morgan": "^1.9.10",
     "@types/multer": "^2.0.0",
