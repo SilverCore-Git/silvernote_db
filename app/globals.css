@@ -2,16 +2,27 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg: #121212;
+  --bg2: #1E1E1E;
+  --text: #fff;
+  --primary: #F28C28;
+  --primary-hover: #d8710a;
+}
+
 * {
-  @apply border-gray-200;
+  @apply border-silvernote-bg2;
 }
 
 html {
   scroll-behavior: smooth;
+  color-scheme: dark;
 }
 
 body {
-  @apply bg-white text-gray-900;
+  @apply bg-silvernote-bg text-silvernote-text;
+  background-color: var(--bg);
+  color: var(--text);
 }
 
 /* Custom animations */

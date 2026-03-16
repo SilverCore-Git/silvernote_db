@@ -1,37 +1,38 @@
 import { z } from 'zod';
 
 export const NoteSchema = z.object({
-  uuid: z.string().min(1),
-  icon: z.string().optional(),
-  pinned: z.boolean().default(false),
-  title: z.string().min(1, 'Title is required'),
-  content: z.string().min(1, 'Content is required'),
-  date: z.string(),
-  user_id: z.string().min(1, 'User ID is required'),
-  lastSaveAt: z.string().optional(),
-  tags: z.array(z.number()).default([]),
-  updated_at: z.number().optional(),
-  content_type: z.string().optional(),
+  uuid: z.string().nullish().default(""), 
+  icon: z.string().nullish(),
+  pinned: z.boolean().nullish().default(false),
+  title: z.string().nullish().default("Untitled"), // Évite les crashs si le titre est vide
+  content: z.string().nullish().default(""),
+  date: z.string().nullish(),
+  user_id: z.string().nullish(),
+  lastSaveAt: z.string().nullish(),
+  tags: z.array(z.any()).nullish().default([]), // Accepte n'importe quel type dans le tableau
+  updated_at: z.number().nullish(),
+  content_type: z.string().nullish(),
 });
 
 export const NoteUpdateSchema = NoteSchema.partial();
 
 export const TagSchema = z.object({
-  uuid: z.string().min(1),
-  id: z.number(),
-  active: z.boolean().default(true),
-  name: z.string().min(1, 'Tag name is required'),
-  color: z.string().regex(/^#[0-9A-F]{6}$/i, 'Invalid color format'),
-  user_id: z.string().min(1, 'User ID is required'),
+  uuid: z.string().nullish(),
+  id: z.any().nullish(), // Accepte nombre ou string
+  active: z.boolean().nullish().default(true),
+  name: z.string().nullish().default(""),
+  color: z.string().nullish().default("#000000"), // Suppression du Regex strict
+  user_id: z.string().nullish(),
 });
 
 export const TagUpdateSchema = TagSchema.partial();
 
 export const PaginationSchema = z.object({
-  page: z.coerce.number().int().positive().default(1),
-  limit: z.coerce.number().int().positive().max(100).default(10),
-  search: z.string().optional(),
-  user_id: z.string().optional(),
+  // z.coerce permet de transformer "1" (string) en 1 (number) sans erreur
+  page: z.coerce.number().nullish().default(1),
+  limit: z.coerce.number().nullish().default(10),
+  search: z.string().nullish().transform(val => val ?? ""), // Force le null en ""
+  user_id: z.string().nullish(),
 });
 
 export type Note = z.infer<typeof NoteSchema>;

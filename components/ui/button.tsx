@@ -4,16 +4,16 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+  "inline-flex items-center justify-center rounded-lg text-sm font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
   {
     variants: {
       variant: {
-        default: "bg-gray-900 text-white shadow-sm hover:bg-gray-800 focus:ring-gray-900",
+        default: "text-black shadow-lg hover:shadow-xl focus:ring-offset-silvernote-bg",
         destructive: "bg-red-600 text-white hover:bg-red-700 focus:ring-red-600",
-        outline: "border border-gray-300 hover:bg-gray-50",
-        secondary: "bg-gray-100 text-gray-900 hover:bg-gray-200",
-        ghost: "hover:bg-gray-100",
-        link: "text-gray-900 underline-offset-4 hover:underline",
+        outline: "border text-silvernote-text hover:bg-silvernote-bg2",
+        secondary: "text-silvernote-text hover:bg-silvernote-bg2",
+        ghost: "text-silvernote-text hover:bg-silvernote-bg2 hover:bg-opacity-30",
+        link: "text-silvernote-primary underline-offset-4 hover:underline",
       },
       size: {
         default: "px-4 py-2",
@@ -34,13 +34,37 @@ export interface ButtonProps
     VariantProps<typeof buttonVariants> {}
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, ...props }, ref) => (
-    <button
-      className={cn(buttonVariants({ variant, size, className }))}
-      ref={ref}
-      {...props}
-    />
-  )
+  ({ className, variant, size, ...props }, ref) => {
+    const defaultStyle = variant === 'default' ? {
+      backgroundColor: 'var(--primary)',
+    } : undefined;
+
+    const hoverStyle = variant === 'default' ? {
+      '--hover-bg': 'var(--primary-hover)'
+    } as React.CSSProperties : undefined;
+
+    return (
+      <button
+        className={cn(buttonVariants({ variant, size, className }))}
+        style={{
+          ...defaultStyle,
+          ...hoverStyle,
+        }}
+        onMouseEnter={(e) => {
+          if (variant === 'default') {
+            e.currentTarget.style.backgroundColor = 'var(--primary-hover)';
+          }
+        }}
+        onMouseLeave={(e) => {
+          if (variant === 'default') {
+            e.currentTarget.style.backgroundColor = 'var(--primary)';
+          }
+        }}
+        ref={ref}
+        {...props}
+      />
+    );
+  }
 )
 Button.displayName = "Button"
 

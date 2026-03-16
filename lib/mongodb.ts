@@ -1,15 +1,10 @@
-import { MongoClient, Db, MongoClientOptions } from 'mongodb';
+import { MongoClient, Db } from 'mongodb';
 
-const MONGODB_URI = process.env.MONGODB_URI;
-const MONGODB_DB = process.env.MONGODB_DB;
-
-if (!MONGODB_URI) {
-  throw new Error('Please define the MONGODB_URI environment variable inside .env.local');
-}
-
-if (!MONGODB_DB) {
-  throw new Error('Please define the MONGODB_DB environment variable inside .env.local');
-}
+const db_credentials = {
+  user: process.env.DB_USER,
+  pass: process.env.DB_PASS,
+  host: process.env.DB_HOST,
+};
 
 let cachedClient: MongoClient | null = null;
 let cachedDb: Db | null = null;
@@ -20,15 +15,13 @@ export async function connectToDatabase(): Promise<{ client: MongoClient; db: Db
   }
 
   try {
-    const client = new MongoClient(MONGODB_URI, {
-      maxPoolSize: 10,
-      minPoolSize: 2,
-    } as MongoClientOptions);
+    const uri: string = `mongodb://${db_credentials.user}:${db_credentials.pass}@${db_credentials.host}/?directConnection=true&serverSelectionTimeoutMS=2000&authSource=silvernote&appName=mongosh+2.5.8`;
+    const client = new MongoClient(uri);
 
     await client.connect();
     console.log('✅ Connected to MongoDB');
 
-    const db = client.db(MONGODB_DB);
+    const db = client.db(process.env.MONGODB_DB);
 
     // Create indexes
     try {

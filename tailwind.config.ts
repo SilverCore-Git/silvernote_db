@@ -6,7 +6,15 @@ const config: Config = {
     './components/**/*.{js,ts,jsx,tsx}'
   ],
   theme: {
-    extend: {}
+    extend: {
+      colors: {
+        'silvernote-bg': '#121212',
+        'silvernote-bg2': '#1E1E1E',
+        'silvernote-text': '#fff',
+        'silvernote-primary': '#F28C28',
+        'silvernote-primary-hover': '#d8710a',
+      }
+    }
   },
   plugins: []
 }

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ObjectId } from 'mongodb';
 import { connectToDatabase } from '@/lib/mongodb';
-import { PaginationSchema } from '@/lib/schemas';
+import { PaginationSchema, NoteSchema } from '@/lib/schemas';
+import { v4 as uuidv4 } from 'uuid';
 
 export async function GET(request: NextRequest) {
   try {
@@ -21,18 +21,23 @@ export async function GET(request: NextRequest) {
       query.user_id = pagination.user_id;
     }
 
-    if (pagination.search) {
+    // Support search by UUID or text search
+    const uuid = searchParams.get('uuid');
+    if (uuid) {
+      query.uuid = uuid;
+    } else if (pagination.search) {
       query.$text = { $search: pagination.search };
     }
 
-    const skip = (pagination.page - 1) * pagination.limit;
+    const skip = ((pagination.page || 1) - 1) * (pagination.limit || 10);
     const total = await db.collection('notes').countDocuments(query);
+    const limit = pagination.limit || 10;
 
     const notes = await db
       .collection('notes')
       .find(query)
       .skip(skip)
-      .limit(pagination.limit)
+      .limit(limit)
       .sort({ date: -1 })
       .toArray();
 
@@ -43,9 +48,9 @@ export async function GET(request: NextRequest) {
           notes,
           pagination: {
             total,
-            page: pagination.page,
-            limit: pagination.limit,
-            pages: Math.ceil(total / pagination.limit),
+            page: pagination.page || 1,
+            limit,
+            pages: Math.ceil(total / limit),
           },
         },
       },
@@ -57,6 +62,47 @@ export async function GET(request: NextRequest) {
       {
         success: false,
         error: error instanceof Error ? error.message : 'Failed to fetch notes',
+      },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const { db } = await connectToDatabase();
+    const body = await request.json();
+
+    // Validate note data
+    const validated = NoteSchema.parse(body);
+
+    // Generate UUID if not provided
+    const noteToCreate = {
+      ...validated,
+      uuid: validated.uuid || uuidv4(),
+      date: validated.date || new Date().toISOString(),
+      lastSaveAt: new Date().toISOString(),
+    };
+
+    const result = await db.collection('notes').insertOne(noteToCreate);
+
+    return NextResponse.json(
+      {
+        success: true,
+        data: {
+          _id: result.insertedId,
+          ...noteToCreate,
+        },
+        message: 'Note created successfully',
+      },
+      { status: 201 }
+    );
+  } catch (error) {
+    console.error('POST /api/notes error:', error);
+    return NextResponse.json(
+      {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to create note',
       },
       { status: 500 }
     );
