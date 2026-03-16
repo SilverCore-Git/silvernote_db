@@ -143,14 +143,14 @@ export default function TagsManager({ userId }: TagsManagerProps) {
             className="border border-gray-200 rounded-lg p-4 space-y-3"
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-medium text-gray-900">{tag.name}</h3>
+              <h3 className="font-medium">{tag.name}</h3>
               <div
                 className="w-6 h-6 rounded-full border-2 border-gray-300"
                 style={{ backgroundColor: tag.color }}
               />
             </div>
 
-            <div className="flex items-center gap-2 text-sm text-gray-600">
+            <div className="flex items-center gap-2 text-sm ">
               <input
                 type="checkbox"
                 checked={tag.active}

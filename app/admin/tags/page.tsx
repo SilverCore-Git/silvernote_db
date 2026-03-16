@@ -11,8 +11,8 @@ export default function TagsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Tags Management</h1>
-        <p className="mt-2 text-gray-600">
+        <h1 className="text-3xl font-bold ">Tags Management</h1>
+        <p className="mt-2 ">
           Create, edit, and manage your tags.
         </p>
       </div>
