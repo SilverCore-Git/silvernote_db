@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { LogOut } from 'lucide-react';
 import {
   BookOpen,
   Settings,
@@ -13,6 +14,8 @@ import {
   Activity,
   Home,
 } from 'lucide-react';
+import { useAuth } from '@/lib/auth-context';
+import { Button } from '@/components/ui/button';
 
 const navItems = [
   { href: '/admin', label: 'Dashboard', icon: Home },
@@ -30,6 +33,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const { logout } = useAuth();
 
   return (
     <div className="flex h-screen" style={{ backgroundColor: 'var(--bg)' }}>
@@ -81,10 +85,30 @@ export default function AdminLayout({
           })}
         </nav>
 
-        {/* Footer */}
-        <div className="p-4 border-t" style={{ borderColor: 'rgba(255,255,255,0.1)' }}>
-          <p className="text-xs" style={{ color: 'rgba(255,255,255,0.5)' }}>v1.0.0</p>
-          <p className="text-xs" style={{ color: 'rgba(255,255,255,0.5)' }}>© 2026 SilverNote</p>
+        {/* Logout Section */}
+        <div className="p-4 border-t space-y-4" style={{ borderColor: 'rgba(255,255,255,0.1)' }}>
+          <button
+            onClick={logout}
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+            style={{
+              backgroundColor: 'rgba(220, 38, 38, 0.1)',
+              color: '#fca5a5',
+              border: '1px solid rgba(220, 38, 38, 0.3)',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = 'rgba(220, 38, 38, 0.2)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = 'rgba(220, 38, 38, 0.1)';
+            }}
+          >
+            <LogOut className="h-4 w-4" />
+            Logout
+          </button>
+          <div className="text-xs space-y-1" style={{ color: 'rgba(255,255,255,0.5)' }}>
+            <p>v1.0.0</p>
+            <p>© 2026 SilverNote</p>
+          </div>
         </div>
       </aside>
 
